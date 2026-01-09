@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能简历筛选系统 - 仪表盘</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <h1 class="text-xl font-bold text-blue-600">智能简历筛选系统</h1>
+                    </div>
+                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                        <a href="dashboard.html" class="border-blue-500 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            仪表盘
+                        </a>
+                        <a href="resume-upload.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            简历导入
+                        </a>
+                        <a href="jd-management.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            JD管理
+                        </a>
+                        <a href="matching.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            匹配结果
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <button id="notificationBtn" class="p-2 rounded-full text-gray-500 hover:text-gray-700 hover:bg-gray-100 relative">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500"></span>
+                    </button>
+                    <div class="ml-3 relative">
+                        <div>
+                            <button class="max-w-xs bg-white flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" id="userMenu">
+                                <img class="h-8 w-8 rounded-full" src="https://picsum.photos/200/200" alt="用户头像">
+                                <span class="ml-2 hidden md:block text-sm font-medium text-gray-700">张三</span>
+                                <svg class="ml-2 -mr-1 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 hidden" id="userMenuDropdown">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">个人中心</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">系统设置</a>
+                            <a href="index.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 主要内容区 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800">仪表盘</h2>
+            <p class="text-gray-500 mt-1">系统概览与关键数据统计</p>
+        </div>
+        
+        <!-- 关键指标卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">总简历数</p>
+                        <h3 class="text-3xl font-bold text-gray-900 mt-1">256</h3>
+                        <p class="text-green-500 text-sm mt-2">+12% 较上周</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">待解析简历</p>
+                        <h3 class="text-3xl font-bold text-gray-900 mt-1">15</h3>
+                        <p class="text-yellow-500 text-sm mt-2">+3 较昨日</p>
+                    </div>
+                    <div class="bg-yellow-100 p-3 rounded-full">
+                        <svg class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">已匹配候选人</p>
+                        <h3 class="text-3xl font-bold text-gray-900 mt-1">89</h3>
+                        <p class="text-green-500 text-sm mt-2">+23% 较上周</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">活跃JD数量</p>
+                        <h3 class="text-3xl font-bold text-gray-900 mt-1">12</h3>
+                        <p class="text-blue-500 text-sm mt-2">3个新发布</p>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-full">
+                        <svg class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 图表区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- 匹配结果分布 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">匹配结果分布</h3>
+                <div class="h-64">
+                    <canvas id="matchingChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- 简历格式分布 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">简历格式分布</h3>
+                <div class="h-64">
+                    <canvas id="formatChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 最近活动与快速操作 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 最近活动 -->
+            <div class="lg:col-span-2 bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">最近活动</h3>
+                    <a href="#" class="text-sm text-blue-600 hover:text-blue-500">查看全部</a>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex gap-3">
+                        <div class="bg-blue-100 p-2 rounded-full">
+                            <svg class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <p class="text-sm font-medium text-gray-900">简历导入完成</p>
+                                <span class="text-xs text-gray-500">10分钟前</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">成功导入20份简历，正在排队解析</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <div class="bg-green-100 p-2 rounded-full">
+                            <svg class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <p class="text-sm font-medium text-gray-900">简历解析完成</p>
+                                <span class="text-xs text-gray-500">30分钟前</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">15份简历解析成功，2份解析失败</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <div class="bg-yellow-100 p-2 rounded-full">
+                            <svg class="h-5 w-5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <p class="text-sm font-medium text-gray-900">简历匹配完成</p>
+                                <span class="text-xs text-gray-500">1小时前</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">为"Java架构师"JD匹配了45份简历，找到8份A级候选人</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <div class="bg-purple-100 p-2 rounded-full">
+                            <svg class="h-5 w-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <p class="text-sm font-medium text-gray-900">新JD创建</p>
+                                <span class="text-xs text-gray-500">2小时前</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">创建了新的"前端开发工程师"JD，已设置为活跃状态</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 快速操作 -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">快速操作</h3>
+                
+                <div class="space-y-3">
+                    <button class="w-full flex items-center gap-3 bg-blue-50 p-3 rounded-md hover:bg-blue-100 transition-colors">
+                        <div class="bg-blue-100 p-2 rounded-full">
+                            <svg class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium text-gray-900">导入新简历</span>
+                    </button>
+                    
+                    <button class="w-full flex items-center gap-3 bg-green-50 p-3 rounded-md hover:bg-green-100 transition-colors">
+                        <div class="bg-green-100 p-2 rounded-full">
+                            <svg class="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium text-gray-900">创建新JD</span>
+                    </button>
+                    
+                    <button class="w-full flex items-center gap-3 bg-purple-50 p-3 rounded-md hover:bg-purple-100 transition-colors">
+                        <div class="bg-purple-100 p-2 rounded-full">
+                            <svg class="h-5 w-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium text-gray-900">开始匹配</span>
+                    </button>
+                    
+                    <button class="w-full flex items-center gap-3 bg-yellow-50 p-3 rounded-md hover:bg-yellow-100 transition-colors">
+                        <div class="bg-yellow-100 p-2 rounded-full">
+                            <svg class="h-5 w-5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium text-gray-900">导出报表</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 通知弹窗 -->
+    <div id="notificationDropdown" class="fixed right-4 top-20 bg-white rounded-lg shadow-xl w-80 max-h-96 overflow-y-auto hidden">
+        <div class="p-4 border-b">
+            <h3 class="font-medium">通知</h3>
+        </div>
+        <div class="p-2">
+            <div class="p-3 hover:bg-gray-100 rounded-md">
+                <div class="text-sm font-medium text-gray-900">简历解析完成</div>
+                <div class="text-xs text-gray-500 mt-1">10份简历已成功解析</div>
+                <div class="text-xs text-gray-400 mt-1">5分钟前</div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/app.js"></script>
+    <script>
+        // 初始化图表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 匹配结果分布图表
+            const matchingCtx = document.getElementById('matchingChart').getContext('2d');
+            new Chart(matchingCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['A级 (优秀)', 'B级 (良好)', 'C级 (一般)'],
+                    datasets: [{
+                        data: [25, 45, 30],
+                        backgroundColor: [
+                            '#10B981', // 绿色
+                            '#F59E0B', // 黄色
+                            '#EF4444'  // 红色
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // 简历格式分布图表
+            const formatCtx = document.getElementById('formatChart').getContext('2d');
+            new Chart(formatCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['PDF', 'Word', '图片'],
+                    datasets: [{
+                        label: '简历数量',
+                        data: [120, 95, 41],
+                        backgroundColor: '#3B82F6',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                display: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 快速操作按钮事件
+            document.querySelectorAll('.bg-blue-50').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    window.location.href = 'resume-upload.html';
+                });
+            });
+            
+            document.querySelectorAll('.bg-green-50').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    window.location.href = 'jd-management.html';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

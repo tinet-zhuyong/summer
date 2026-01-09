@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能简历筛选系统 - JD管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <h1 class="text-xl font-bold text-blue-600">智能简历筛选系统</h1>
+                    </div>
+                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                        <a href="dashboard.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            仪表盘
+                        </a>
+                        <a href="resume-upload.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            简历导入
+                        </a>
+                        <a href="jd-management.html" class="border-blue-500 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            JD管理
+                        </a>
+                        <a href="matching.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            匹配结果
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <button id="notificationBtn" class="p-2 rounded-full text-gray-500 hover:text-gray-700 hover:bg-gray-100 relative">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500"></span>
+                    </button>
+                    <div class="ml-3 relative">
+                        <div>
+                            <button class="max-w-xs bg-white flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" id="userMenu">
+                                <img class="h-8 w-8 rounded-full" src="https://picsum.photos/200/200" alt="用户头像">
+                                <span class="ml-2 hidden md:block text-sm font-medium text-gray-700">张三</span>
+                                <svg class="ml-2 -mr-1 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 hidden" id="userMenuDropdown">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">个人中心</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">系统设置</a>
+                            <a href="index.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 主要内容区 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800">JD管理</h2>
+            <p class="text-gray-500 mt-1">创建、管理和维护职位描述，支持截图识别和模板导入</p>
+        </div>
+        
+        <!-- 创建JD按钮 -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex flex-wrap gap-4">
+                <button id="createJdBtn" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    新建JD
+                </button>
+                <button id="importTemplateBtn" class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                    导入模板
+                </button>
+                <input type="file" id="templateInput" accept=".xlsx,.xls,.csv" class="hidden">
+            </div>
+        </div>
+        
+        <!-- JD列表 -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-medium text-gray-900">职位列表</h3>
+                <!-- 筛选条件 -->
+                <div class="flex flex-wrap gap-4">
+                    <div>
+                        <select id="statusFilter" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
+                            <option value="">所有状态</option>
+                            <option value="pending">待审核</option>
+                            <option value="active">已发布</option>
+                            <option value="closed">已关闭</option>
+                        </select>
+                    </div>
+                    <div>
+                        <input type="text" id="searchInput" placeholder="搜索职位名称" class="border border-gray-300 rounded-md px-3 py-2 text-sm">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table id="jdTable" class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">职位名称</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">部门</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">发布时间</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">默认匹配规则</th>
+                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Java架构师</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">技术部</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2025-12-27</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">已发布</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">默认匹配规则</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="#" class="text-blue-600 hover:text-blue-500 mr-3">查看详情</a>
+                                <a href="#" class="text-yellow-600 hover:text-yellow-500 mr-3">编辑</a>
+                                <a href="#" class="text-red-600 hover:text-red-500">关闭</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">前端开发工程师</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">技术部</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2025-12-26</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">待审核</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">默认匹配规则</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="#" class="text-blue-600 hover:text-blue-500 mr-3">查看详情</a>
+                                <a href="#" class="text-yellow-600 hover:text-yellow-500 mr-3">编辑</a>
+                                <a href="#" class="text-red-600 hover:text-red-500">删除</a>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">产品经理</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">产品部</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">2025-12-25</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">已关闭</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">自定义规则</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="#" class="text-blue-600 hover:text-blue-500 mr-3">查看详情</a>
+                                <a href="#" class="text-green-600 hover:text-green-500 mr-3">重新发布</a>
+                                <a href="#" class="text-red-600 hover:text-red-500">删除</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            <div class="mt-4 flex justify-center">
+                <nav class="pagination" aria-label="Pagination">
+                    <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                        <span class="sr-only">上一页</span>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </a>
+                    <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-blue-50 text-sm font-medium text-blue-600">
+                        1
+                    </a>
+                    <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        2
+                    </a>
+                    <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        3
+                    </a>
+                    <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                        ...
+                    </span>
+                    <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        10
+                    </a>
+                    <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                        <span class="sr-only">下一页</span>
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </main>
+    
+    <!-- JD创建弹窗 -->
+    <div id="createJdModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b">
+                <h3 class="text-lg font-medium text-gray-900">创建职位描述</h3>
+                <button id="closeModalBtn" class="absolute top-4 right-6 text-gray-400 hover:text-gray-600">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6">
+                <!-- 创建方式 -->
+                <div class="mb-6">
+                    <h4 class="font-medium text-gray-900 mb-4">创建方式</h4>
+                    <div class="flex flex-wrap gap-4">
+                        <button id="manualInputBtn" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            手动输入
+                        </button>
+                        <button id="screenshotBtn" class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                            截图识别
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 截图识别区域 -->
+                <div id="screenshotSection" class="mb-6 hidden">
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center hover:border-blue-500 transition-colors">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <p class="mt-4 text-gray-500">拖拽截图到此处或点击选择文件</p>
+                        <p class="mt-2 text-sm text-gray-400">支持 JPG、PNG 格式，建议分辨率≥1920x1080</p>
+                        <button id="selectScreenshotBtn" class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            选择截图
+                        </button>
+                        <input type="file" id="screenshotInput" accept=".jpg,.jpeg,.png" class="hidden">
+                    </div>
+                    <div id="ocrProgress" class="mt-4 hidden">
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="ocrProgressBar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">正在识别... 请稍候</p>
+                    </div>
+                </div>
+                
+                <!-- 手动输入表单 -->
+                <div id="manualInputSection" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="jobTitle" class="block text-sm font-medium text-gray-700 mb-1">职位名称 <span class="text-red-500">*</span></label>
+                            <input type="text" id="jobTitle" class="w-full border border-gray-300 rounded-md px-3 py-2" required>
+                        </div>
+                        <div>
+                            <label for="department" class="block text-sm font-medium text-gray-700 mb-1">所属部门 <span class="text-red-500">*</span></label>
+                            <input type="text" id="department" class="w-full border border-gray-300 rounded-md px-3 py-2" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="jobDescription" class="block text-sm font-medium text-gray-700 mb-1">职位描述 <span class="text-red-500">*</span></label>
+                        <textarea id="jobDescription" rows="6" class="w-full border border-gray-300 rounded-md px-3 py-2" placeholder="请输入职位描述、职责和要求..." required></textarea>
+                    </div>
+                    
+                    <div>
+                        <label for="keywords" class="block text-sm font-medium text-gray-700 mb-1">关键技能</label>
+                        <input type="text" id="keywords" class="w-full border border-gray-300 rounded-md px-3 py-2" placeholder="如：Java, Spring Boot, 微服务, MySQL">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="minExperience" class="block text-sm font-medium text-gray-700 mb-1">最低工作经验（年）</label>
+                            <input type="number" id="minExperience" min="0" max="20" class="w-full border border-gray-300 rounded-md px-3 py-2">
+                        </div>
+                        <div>
+                            <label for="minEducation" class="block text-sm font-medium text-gray-700 mb-1">最低学历</label>
+                            <select id="minEducation" class="w-full border border-gray-300 rounded-md px-3 py-2">
+                                <option value="">不限</option>
+                                <option value="专科">专科</option>
+                                <option value="本科">本科</option>
+                                <option value="硕士">硕士</option>
+                                <option value="博士">博士</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="status" class="block text-sm font-medium text-gray-700 mb-1">状态</label>
+                            <select id="status" class="w-full border border-gray-300 rounded-md px-3 py-2">
+                                <option value="pending">待审核</option>
+                                <option value="active">已发布</option>
+                                <option value="closed">已关闭</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- 匹配规则设置 -->
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-4">匹配规则设置</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-medium text-gray-700">硬技能匹配权重</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="range" id="hardSkillsWeight" min="0" max="100" value="40" class="w-32">
+                                    <span id="hardSkillsValue" class="text-sm text-gray-500">40%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-medium text-gray-700">工作经验权重</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="range" id="experienceWeight" min="0" max="100" value="25" class="w-32">
+                                    <span id="experienceValue" class="text-sm text-gray-500">25%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-medium text-gray-700">教育背景权重</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="range" id="educationWeight" min="0" max="100" value="15" class="w-32">
+                                    <span id="educationValue" class="text-sm text-gray-500">15%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-medium text-gray-700">项目经验权重</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="range" id="projectWeight" min="0" max="100" value="15" class="w-32">
+                                    <span id="projectValue" class="text-sm text-gray-500">15%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-medium text-gray-700">职位意向权重</label>
+                                <div class="flex items-center gap-2">
+                                    <input type="range" id="intentionWeight" min="0" max="100" value="5" class="w-32">
+                                    <span id="intentionValue" class="text-sm text-gray-500">5%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 评分标准 -->
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-4">评分标准</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">A等级（优秀）</label>
+                                <input type="number" id="gradeA" min="0" max="100" value="85" class="w-full border border-gray-300 rounded-md px-3 py-2">
+                                <p class="text-xs text-gray-500 mt-1">≥ 85分</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">B等级（良好）</label>
+                                <input type="number" id="gradeB" min="0" max="100" value="60" class="w-full border border-gray-300 rounded-md px-3 py-2">
+                                <p class="text-xs text-gray-500 mt-1">60-84分</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">C等级（一般）</label>
+                                <p class="text-sm text-gray-500 mt-2">< 60分</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t bg-gray-50 flex justify-end gap-3">
+                <button id="cancelBtn" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                    取消
+                </button>
+                <button id="saveJdBtn" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    保存
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通知弹窗 -->
+    <div id="notificationDropdown" class="fixed right-4 top-20 bg-white rounded-lg shadow-xl w-80 max-h-96 overflow-y-auto hidden">
+        <div class="p-4 border-b">
+            <h3 class="font-medium">通知</h3>
+        </div>
+        <div class="p-2">
+            <div class="p-3 hover:bg-gray-100 rounded-md">
+                <div class="text-sm font-medium text-gray-900">简历解析完成</div>
+                <div class="text-xs text-gray-500 mt-1">10份简历已成功解析</div>
+                <div class="text-xs text-gray-400 mt-1">5分钟前</div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/app.js"></script>
+    <script src="js/jd-management.js"></script>
+</body>
+</html>

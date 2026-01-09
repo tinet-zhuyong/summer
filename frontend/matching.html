@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能简历筛选系统 - 匹配结果</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/custom.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <h1 class="text-xl font-bold text-blue-600">智能简历筛选系统</h1>
+                    </div>
+                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                        <a href="dashboard.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            仪表盘
+                        </a>
+                        <a href="resume-upload.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            简历导入
+                        </a>
+                        <a href="jd-management.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            JD管理
+                        </a>
+                        <a href="matching.html" class="border-blue-500 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            匹配结果
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <button id="notificationBtn" class="p-2 rounded-full text-gray-500 hover:text-gray-700 hover:bg-gray-100 relative">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500"></span>
+                    </button>
+                    <div class="ml-3 relative">
+                        <div>
+                            <button class="max-w-xs bg-white flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" id="userMenu">
+                                <img class="h-8 w-8 rounded-full" src="https://picsum.photos/200/200" alt="用户头像">
+                                <span class="ml-2 hidden md:block text-sm font-medium text-gray-700">张三</span>
+                                <svg class="ml-2 -mr-1 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 hidden" id="userMenuDropdown">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">个人中心</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">系统设置</a>
+                            <a href="index.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 主要内容区 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800">匹配结果</h2>
+            <p class="text-gray-500 mt-1">简历与JD的智能匹配结果展示与管理</p>
+        </div>
+        
+        <!-- JD选择与匹配配置 -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <div class="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div>
+                        <label for="jdSelect" class="block text-sm font-medium text-gray-700 mb-1">选择JD</label>
+                        <select id="jdSelect" class="block w-full sm:w-64 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">请选择一个JD</option>
+                            <option value="1" selected>Java架构师</option>
+                            <option value="2">前端开发工程师</option>
+                            <option value="3">产品经理</option>
+                            <option value="4">数据分析师</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="resumeSource" class="block text-sm font-medium text-gray-700 mb-1">简历来源</label>
+                        <select id="resumeSource" class="block w-full sm:w-48 px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">全部来源</option>
+                            <option value="upload">手动上传</option>
+                            <option value="auto">自动导入</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button id="startMatchingBtn" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        开始匹配
+                    </button>
+                    
+                    <button id="batchExportBtn" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        批量导出
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 匹配规则配置 -->
+            <div class="mt-6 border-t border-gray-200 pt-4">
+                <h3 class="text-sm font-medium text-gray-700 mb-3">匹配规则配置</h3>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-600 mb-1">硬技能 (40%)</label>
+                        <input type="range" min="0" max="100" value="40" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-600 mb-1">工作经验 (25%)</label>
+                        <input type="range" min="0" max="100" value="25" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-600 mb-1">教育背景 (15%)</label>
+                        <input type="range" min="0" max="100" value="15" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-600 mb-1">项目经验 (15%)</label>
+                        <input type="range" min="0" max="100" value="15" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-600 mb-1">岗位意向 (5%)</label>
+                        <input type="range" min="0" max="100" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 匹配结果统计 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">A级 (≥85分)</p>
+                        <h3 class="text-3xl font-bold text-green-600 mt-1">8</h3>
+                        <p class="text-gray-500 text-sm mt-2">优秀候选人</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">B级 (60-84分)</p>
+                        <h3 class="text-3xl font-bold text-yellow-600 mt-1">28</h3>
+                        <p class="text-gray-500 text-sm mt-2">良好候选人</p>
+                    </div>
+                    <div class="bg-yellow-100 p-3 rounded-full">
+                        <svg class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm">C级 (<60分)</p>
+                        <h3 class="text-3xl font-bold text-red-600 mt-1">9</h3>
+                        <p class="text-gray-500 text-sm mt-2">一般候选人</p>
+                    </div>
+                    <div class="bg-red-100 p-3 rounded-full">
+                        <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 候选人列表 -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <!-- 筛选和排序 -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                <div class="flex gap-3">
+                    <button class="px-3 py-1 text-sm font-medium rounded-full bg-green-100 text-green-800 hover:bg-green-200">A级</button>
+                    <button class="px-3 py-1 text-sm font-medium rounded-full bg-yellow-100 text-yellow-800 hover:bg-yellow-200">B级</button>
+                    <button class="px-3 py-1 text-sm font-medium rounded-full bg-red-100 text-red-800 hover:bg-red-200">C级</button>
+                </div>
+                
+                <div class="flex gap-3">
+                    <div>
+                        <label for="sortBy" class="block text-sm font-medium text-gray-700 mb-1">排序方式</label>
+                        <select id="sortBy" class="block w-full sm:w-48 px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <option value="score_desc">分数降序</option>
+                            <option value="score_asc">分数升序</option>
+                            <option value="update_desc">更新时间</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="searchCandidate" class="block text-sm font-medium text-gray-700 mb-1">搜索候选人</label>
+                        <div class="relative">
+                            <input type="text" id="searchCandidate" placeholder="姓名、技能、公司" class="block w-full sm:w-64 px-3 py-1 pl-10 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 候选人表格 -->
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <div class="flex items-center">
+                                    <input type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                                </div>
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                候选人信息
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                匹配分数
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                核心技能
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                工作经验
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                学历
+                            </th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                操作
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <!-- A级候选人 -->
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <img class="h-10 w-10 rounded-full" src="https://picsum.photos/200/200?random=1" alt="">
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">李四</div>
+                                        <div class="text-sm text-gray-500">138****1234</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <span class="inline-flex items-center justify-center px-2 py-1 mr-2 text-xs font-bold leading-none text-white bg-green-600 rounded-full">A</span>
+                                    <span class="text-sm font-medium text-gray-900">92分</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Java, Spring, Docker, Kubernetes</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">10年+</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">硕士</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button class="text-blue-600 hover:text-blue-900 mr-3 view-detail-btn" data-id="1">查看详情</button>
+                                <button class="text-yellow-600 hover:text-yellow-900 mr-3">调整等级</button>
+                                <button class="text-green-600 hover:text-green-900">标记为意向</button>
+                            </td>
+                        </tr>
+                        
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <img class="h-10 w-10 rounded-full" src="https://picsum.photos/200/200?random=2" alt="">
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">王五</div>
+                                        <div class="text-sm text-gray-500">139****5678</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <span class="inline-flex items-center justify-center px-2 py-1 mr-2 text-xs font-bold leading-none text-white bg-green-600 rounded-full">A</span>
+                                    <span class="text-sm font-medium text-gray-900">89分</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Java, Spring Boot, Microservices, Redis</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">8年</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">硕士</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button class="text-blue-600 hover:text-blue-900 mr-3 view-detail-btn" data-id="2">查看详情</button>
+                                <button class="text-yellow-600 hover:text-yellow-900 mr-3">调整等级</button>
+                                <button class="text-green-600 hover:text-green-900">标记为意向</button>
+                            </td>
+                        </tr>
+                        
+                        <!-- B级候选人 -->
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <img class="h-10 w-10 rounded-full" src="https://picsum.photos/200/200?random=3" alt="">
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">赵六</div>
+                                        <div class="text-sm text-gray-500">137****9012</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <span class="inline-flex items-center justify-center px-2 py-1 mr-2 text-xs font-bold leading-none text-white bg-yellow-600 rounded-full">B</span>
+                                    <span class="text-sm font-medium text-gray-900">78分</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Java, Spring, MySQL, Elasticsearch</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">6年</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">本科</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button class="text-blue-600 hover:text-blue-900 mr-3 view-detail-btn" data-id="3">查看详情</button>
+                                <button class="text-yellow-600 hover:text-yellow-900 mr-3">调整等级</button>
+                                <button class="text-green-600 hover:text-green-900">标记为意向</button>
+                            </td>
+                        </tr>
+                        
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <img class="h-10 w-10 rounded-full" src="https://picsum.photos/200/200?random=4" alt="">
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">孙七</div>
+                                        <div class="text-sm text-gray-500">136****3456</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <span class="inline-flex items-center justify-center px-2 py-1 mr-2 text-xs font-bold leading-none text-white bg-yellow-600 rounded-full">B</span>
+                                    <span class="text-sm font-medium text-gray-900">72分</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Java, Spring Boot, Docker, RabbitMQ</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">5年</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">本科</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button class="text-blue-600 hover:text-blue-900 mr-3 view-detail-btn" data-id="4">查看详情</button>
+                                <button class="text-yellow-600 hover:text-yellow-900 mr-3">调整等级</button>
+                                <button class="text-green-600 hover:text-green-900">标记为意向</button>
+                            </td>
+                        </tr>
+                        
+                        <!-- C级候选人 -->
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <img class="h-10 w-10 rounded-full" src="https://picsum.photos/200/200?random=5" alt="">
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">周八</div>
+                                        <div class="text-sm text-gray-500">135****7890</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <span class="inline-flex items-center justify-center px-2 py-1 mr-2 text-xs font-bold leading-none text-white bg-red-600 rounded-full">C</span>
+                                    <span class="text-sm font-medium text-gray-900">55分</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">Java, MySQL, HTML/CSS</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">3年</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">本科</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button class="text-blue-600 hover:text-blue-900 mr-3 view-detail-btn" data-id="5">查看详情</button>
+                                <button class="text-yellow-600 hover:text-yellow-900 mr-3">调整等级</button>
+                                <button class="text-green-600 hover:text-green-900">标记为意向</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            <div class="mt-6 flex items-center justify-between">
+                <div class="flex-1 flex justify-between sm:hidden">
+                    <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        上一页
+                    </a>
+                    <a href="#" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        下一页
+                    </a>
+                </div>
+                <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm text-gray-700">
+                            显示 <span class="font-medium">1</span> 到 <span class="font-medium">5</span> 条，共 <span class="font-medium">45</span> 条记录
+                        </p>
+                    </div>
+                    <div>
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">上一页</span>
+                                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                            </a>
+                            <a href="#" aria-current="page" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-blue-50 text-sm font-medium text-blue-600">
+                                1
+                            </a>
+                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                2
+                            </a>
+                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                3
+                            </a>
+                            <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                                ...
+                            </span>
+                            <a href="#" class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                9
+                            </a>
+                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">下一页</span>
+                                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                                </svg>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 候选人详情弹窗 -->
+    <div id="candidateDetailModal" class="fixed inset-0 bg-gray-500 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-5xl max-h-screen overflow-y-auto">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h3 class="text-lg font-medium text-gray-900">候选人详情</h3>
+                <button id="closeDetailModal" class="text-gray-400 hover:text-gray-500">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <!-- 基本信息 -->
+                <div class="flex flex-col md:flex-row gap-8 mb-8">
+                    <div class="md:w-1/3">
+                        <div class="flex justify-center">
+                            <div class="h-48 w-48 rounded-full overflow-hidden border-4 border-gray-200">
+                                <img src="https://picsum.photos/200/200?random=1" alt="候选人照片" class="h-full w-full object-cover">
+                            </div>
+                        </div>
+                        <div class="mt-6 text-center">
+                            <h4 class="text-xl font-bold text-gray-900">李四</h4>
+                            <p class="text-gray-500 mt-1">Java架构师</p>
+                            <div class="flex items-center justify-center mt-3">
+                                <span class="inline-flex items-center justify-center px-3 py-1 text-sm font-bold leading-none text-white bg-green-600 rounded-full">匹配分数: 92分</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:w-2/3">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">姓名</h5>
+                                <p class="text-sm text-gray-900">李四</p>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">性别</h5>
+                                <p class="text-sm text-gray-900">男</p>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">年龄</h5>
+                                <p class="text-sm text-gray-900">32岁</p>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">电话</h5>
+                                <p class="text-sm text-gray-900">138****1234</p>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">邮箱</h5>
+                                <p class="text-sm text-gray-900">lisi@example.com</p>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">籍贯</h5>
+                                <p class="text-sm text-gray-900">四川成都</p>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">期望薪资</h5>
+                                <p class="text-sm text-gray-900">35K-45K</p>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">工作经验</h5>
+                                <p class="text-sm text-gray-900">10年+</p>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">最高学历</h5>
+                                <p class="text-sm text-gray-900">硕士</p>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-medium text-gray-500 mb-1">意向岗位</h5>
+                                <p class="text-sm text-gray-900">Java架构师</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 匹配分析 -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                        <svg class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        匹配分析
+                    </h4>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">硬技能匹配度</span>
+                                <span class="text-sm font-medium text-green-600">95%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-green-600 h-2.5 rounded-full" style="width: 95%"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">匹配技能: Java, Spring, Docker, Kubernetes, Microservices</div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">工作经验匹配度</span>
+                                <span class="text-sm font-medium text-green-600">90%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-green-600 h-2.5 rounded-full" style="width: 90%"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">10年工作经验，符合JD要求</div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">教育背景匹配度</span>
+                                <span class="text-sm font-medium text-green-600">85%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-green-600 h-2.5 rounded-full" style="width: 85%"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">硕士学历，符合JD要求</div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">项目经验匹配度</span>
+                                <span class="text-sm font-medium text-green-600">92%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-green-600 h-2.5 rounded-full" style="width: 92%"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">有大型分布式系统架构经验</div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-700">岗位意向匹配度</span>
+                                <span class="text-sm font-medium text-green-600">100%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-green-600 h-2.5 rounded-full" style="width: 100%"></div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">意向岗位与JD一致</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 工作经验 -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                        <svg class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        工作经验
+                    </h4>
+                    
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <div class="flex justify-between">
+                                <h5 class="text-sm font-medium text-gray-900">某互联网公司 - 高级Java架构师</h5>
+                                <span class="text-sm text-gray-500">2020.01 - 至今</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1">负责公司核心业务系统的架构设计和优化，主导微服务改造，提升系统性能和可扩展性。</p>
+                        </div>
+                        
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <div class="flex justify-between">
+                                <h5 class="text-sm font-medium text-gray-900">某科技公司 - Java开发工程师</h5>
+                                <span class="text-sm text-gray-500">2015.07 - 2019.12</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1">参与多个大型项目的开发和维护，负责核心模块的设计和编码工作。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 教育背景 -->
+                <div class="mb-8">
+                    <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                        <svg class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                        教育背景
+                    </h4>
+                    
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <div class="flex justify-between">
+                                <h5 class="text-sm font-medium text-gray-900">某大学 - 计算机科学与技术</h5>
+                                <span class="text-sm text-gray-500">2012.09 - 2015.06</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1">硕士学位</p>
+                        </div>
+                        
+                        <div class="border-l-4 border-blue-500 pl-4">
+                            <div class="flex justify-between">
+                                <h5 class="text-sm font-medium text-gray-900">某大学 - 计算机科学与技术</h5>
+                                <span class="text-sm text-gray-500">2008.09 - 2012.06</span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1">学士学位</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 项目经验 -->
+                <div>
+                    <h4 class="text-lg font-medium text-gray-900 mb-4 flex items-center">
+                        <svg class="h-5 w-5 mr-2 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        项目经验
+                    </h4>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <h5 class="text-sm font-medium text-gray-900">大型电商平台架构重构项目</h5>
+                            <p class="text-sm text-gray-500 mt-1">2021.03 - 2022.06</p>
+                            <p class="text-sm text-gray-600 mt-2">负责将传统单体架构重构为微服务架构，使用Spring Cloud、Docker、Kubernetes等技术栈，提升系统的性能、可扩展性和可靠性。</p>
+                            <div class="mt-3">
+                                <h6 class="text-xs font-medium text-gray-500">主要成果：</h6>
+                                <ul class="list-disc list-inside text-xs text-gray-600 mt-1 space-y-1">
+                                    <li>系统响应时间从平均3秒降低到500毫秒</li>
+                                    <li>系统可用性从99.5%提升到99.9%</li>
+                                    <li>支持每秒10万+的并发请求</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6 border-t bg-gray-50 flex justify-end gap-3">
+                <button class="px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    关闭
+                </button>
+                <button class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    标记为意向候选人
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通知弹窗 -->
+    <div id="notificationDropdown" class="fixed right-4 top-20 bg-white rounded-lg shadow-xl w-80 max-h-96 overflow-y-auto hidden">
+        <div class="p-4 border-b">
+            <h3 class="font-medium">通知</h3>
+        </div>
+        <div class="p-2">
+            <div class="p-3 hover:bg-gray-100 rounded-md">
+                <div class="text-sm font-medium text-gray-900">简历解析完成</div>
+                <div class="text-xs text-gray-500 mt-1">10份简历已成功解析</div>
+                <div class="text-xs text-gray-400 mt-1">5分钟前</div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/app.js"></script>
+    <script>
+        // 候选人详情弹窗
+        document.addEventListener('DOMContentLoaded', function() {
+            // 打开详情弹窗
+            const viewDetailBtns = document.querySelectorAll('.view-detail-btn');
+            const candidateDetailModal = document.getElementById('candidateDetailModal');
+            const closeDetailModal = document.getElementById('closeDetailModal');
+            
+            viewDetailBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const candidateId = this.getAttribute('data-id');
+                    // 这里可以根据candidateId加载不同候选人的详情数据
+                    candidateDetailModal.classList.remove('hidden');
+                });
+            });
+            
+            // 关闭详情弹窗
+            closeDetailModal.addEventListener('click', function() {
+                candidateDetailModal.classList.add('hidden');
+            });
+            
+            // 点击弹窗外部关闭
+            window.addEventListener('click', function(e) {
+                if (e.target === candidateDetailModal) {
+                    candidateDetailModal.classList.add('hidden');
+                }
+            });
+            
+            // 开始匹配按钮事件
+            const startMatchingBtn = document.getElementById('startMatchingBtn');
+            startMatchingBtn.addEventListener('click', function() {
+                // 模拟匹配过程
+                const btnText = this.innerHTML;
+                this.innerHTML = '<svg class="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>匹配中...';
+                this.disabled = true;
+                
+                setTimeout(() => {
+                    this.innerHTML = btnText;
+                    this.disabled = false;
+                    showAlert('匹配完成，共找到45名候选人', 'success');
+                }, 2000);
+            });
+            
+            // 批量导出按钮事件
+            const batchExportBtn = document.getElementById('batchExportBtn');
+            batchExportBtn.addEventListener('click', function() {
+                // 模拟导出过程
+                const btnText = this.innerHTML;
+                this.innerHTML = '<svg class="animate-spin -ml-1 mr-2 h-5 w-5 text-gray-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>导出中...';
+                this.disabled = true;
+                
+                setTimeout(() => {
+                    this.innerHTML = btnText;
+                    this.disabled = false;
+                    showAlert('导出成功，文件已下载', 'success');
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>
